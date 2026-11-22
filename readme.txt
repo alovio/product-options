@@ -5,7 +5,7 @@ Tags: product options, extra fields, add-ons, conditional logic, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,11 +114,13 @@ Yes — export any group (or all of them) as JSON and import on another site. Im
 
 We keep one record per site: the domain, the version, the WordPress and PHP versions, and when it was first and last seen. It exists so we know how many sites run the plugin and which versions are still in use, which is what tells us whether a release has reached people and which versions still need supporting — and so that raising the WordPress or PHP a release requires is a decision about real sites rather than a guess. It is never sold, never shared with anyone, and never used to contact you.
 
+**More from Alovio.** The plugin adds a More from Alovio page that lists the other Alovio plugins. When an administrator opens it — at most once a day — it fetches that list from alovio.org (alovio.org/catalog.json). The request carries nothing about your site: no domain, no version, no data.
+
 **Switching it off.** Add this to wp-config.php:
 
 `define( 'ALOVIO_NO_UPDATE_CHECK', true );`
 
-The plugin then sends nothing at all. It also stops being told about new versions, so you would check alovio.org and install updates by hand.
+The plugin then sends nothing at all, and the More from Alovio page shows the list that shipped with the plugin. It also stops being told about new versions, so you would check alovio.org and install updates by hand.
 
 == Screenshots ==
 
@@ -129,6 +131,9 @@ The plugin then sends nothing at all. It also stops being told about new version
 5. The live price breakdown — base price, each chosen option and the total, right above Add to cart.
 
 == Changelog ==
+
+= 2.8.0 =
+* New: More from Alovio — the other Alovio plugins for WooCommerce and WordPress, on one page in wp-admin (under WooCommerce when one of ours lives there, else under the plugin's own menu): what is already on the site, one click to switch on what is installed but off, and what is not here yet. One page per site however many Alovio plugins you run; only administrators see it.
 
 = 2.7.0 =
 
