@@ -1,0 +1,115 @@
+<?php
+/**
+ * The "More from Alovio" screen: the view model (what goes in which section, with which words) and
+ * the markup (views/screen.php). The model is plain data so it can be tested without WordPress.
+ *
+ * @package Alovio\More
+ */
+
+namespace Alovio\More;
+
+defined('ABSPATH') || exit;
+
+final class Screen
+{
+    /**
+     * @param list<array<string, mixed>> $products   Products::view() output for this host
+     * @param array<string, mixed>       $host       ['plugin' => folder, 'platforms' => […]]
+     * @param array<string, bool>        $installed  folder => active
+     * @param array{checkedAt: ?int, offline?: bool, now: int, canActivate: bool, justOn: string, error?: string, adminUrl: callable(string): string, activateUrl: string, returnUrl: string, nonce: string} $ctx
+     * @return array<string, mixed>
+     */
+    public static function model(array $products, array $host, array $installed, array $ctx): array
+    {
+        $booknetic = in_array('booknetic', (array) ($host['platforms'] ?? []), true);
+        $bySlug = [];
+        foreach ($products as $p) {
+            $bySlug[$p['slug']] = $p;
+        }
+        // {booknetic} in an admin path is whichever Booknetic the site runs
+        $bkPage = !empty($installed['booknetic-saas']) ? 'booknetic-saas' : 'booknetic';
+        $open = static function (array $p) use ($ctx, $bkPage): ?string {
+            return empty($p['admin']) ? null : ($ctx['adminUrl'])(str_replace('{booknetic}', $bkPage, (string) $p['admin']));
+        };
+
+        $ready = $fresh = $have = [];
+        foreach ($products as $p) {
+            $self = ($p['plugin'] ?? '') === ($host['plugin'] ?? null);
+            $base = $p + ['self' => $self, 'open' => $self ? null : $open($p)];
+            if ($p['state'] === Products::INSTALLED) {
+                $ready[] = $base;
+            } elseif ($p['state'] === Products::ACTIVE) {
+                $have[] = $base;
+            } else {
+                $need = !empty($p['needs']) && isset($bySlug[$p['needs']]) ? $bySlug[$p['needs']] : null;
+                $base['need'] = $need === null ? null : [
+                    'name' => $need['name'],
+                    'note' => $need['state'] === Products::ACTIVE ? 'It’s active on this site, so you’re set.'
+                        : ($need['state'] === Products::INSTALLED ? 'It’s installed — switch it on above.' : 'It’s free, and it’s on this list too.'),
+                ];
+                $base['cta'] = $p['free'] ? 'Download free' : 'Buy on Code Heaven';
+                $base['get'] = $p['free'] || empty($p['buy']) ? $p['url'] : $p['buy'];
+                $base['terms'] = $p['free'] ? 'Free plugin' : 'One-time';
+                $base['fine'] = $p['free'] ? 'Direct download from alovio.org.' : 'Checkout on Code Heaven.';
+                $fresh[] = $base;
+            }
+        }
+        // the plugin you're in leads the active list
+        usort($have, static function ($a, $b) {
+            return (int) $b['self'] - (int) $a['self'];
+        });
+
+        $justOn = null;
+        if ($ctx['justOn'] !== '' && isset($bySlug[$ctx['justOn']]) && $bySlug[$ctx['justOn']]['state'] === Products::ACTIVE) {
+            $justOn = $bySlug[$ctx['justOn']] + ['open' => $open($bySlug[$ctx['justOn']])];
+        }
+
+        $plat = $booknetic ? 'Booknetic' : 'WooCommerce & WordPress';
+        $checked = $ctx['checkedAt'];
+        return [
+            'booknetic' => $booknetic,
+            'eyebrow' => ($checked ? 'Live from alovio.org · ' : '') . count($products) . ' for ' . $plat,
+            'lede' => $booknetic
+                ? 'The other Alovio add-ons for Booknetic: what’s already on this site, what’s one click from on, and what isn’t here yet. Paid add-ons are one-time purchases.'
+                : 'The other Alovio plugins for WooCommerce and WordPress: what’s already on this site, what’s one click from on, and what isn’t here yet. Most of them are free.',
+            'only' => $booknetic
+                ? 'It’s shown to the platform owner. Businesses on your platform and their customers never see it.'
+                : 'It’s shown to site administrators. Your customers never see it.',
+            'platName' => $booknetic ? 'Booknetic' : 'WooCommerce and WordPress',
+            'buyRule' => $booknetic ? 'One-time · checkout on Code Heaven' : 'Free ones download from alovio.org · paid ones check out on Code Heaven',
+            'ready' => $ready,
+            'fresh' => $fresh,
+            'have' => $have,
+            'counts' => ['all' => count($products), 'new' => count($fresh), 'here' => count($ready) + count($have), 'active' => count($have), 'ready' => count($ready)],
+            'checked' => $checked ? self::ago($ctx['now'] - $checked) : null,
+            'offline' => !empty($ctx['offline']),
+            'justOn' => $justOn,
+            'error' => ['failed' => 'WordPress couldn’t switch it on. Open Plugins to see why.', 'missing' => 'That plugin isn’t installed on this site any more.'][$ctx['error'] ?? ''] ?? null,
+            'canActivate' => $ctx['canActivate'],
+            'activateUrl' => $ctx['activateUrl'],
+            'returnUrl' => $ctx['returnUrl'],
+            'nonce' => $ctx['nonce'],
+        ];
+    }
+
+    /** "just now", "3 hours ago" — the catalogue is at most a day old. */
+    public static function ago(int $seconds): string
+    {
+        if ($seconds < 120) {
+            return 'just now';
+        }
+        if ($seconds < 7200) {
+            return (int) floor($seconds / 60) . ' minutes ago';
+        }
+        return (int) floor($seconds / 3600) . ' hours ago';
+    }
+
+    /** @param array<string, mixed> $m */
+    public static function render(array $m, string $hostName, string $assets, string $version, bool $frame, bool $card, string $homeUrl): void
+    {
+        $esc = static function ($s): string {
+            return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        };
+        require dirname(__DIR__) . '/views/screen.php';
+    }
+}

@@ -1,0 +1,173 @@
+/* "More from Alovio" — ported from the Claude Design boards MoreEssentials / MorePayments /
+   MoreWordPress (canvas "alovio.org — homepage"). Every class carries the amo- prefix and every rule
+   sits under .amo: the screen lives inside Booknetic's admin (Bootstrap's .btn, .card, …) and inside
+   other plugins' pages, and must neither take their styles nor give them ours. Fonts ship with the
+   module, so the screen makes no request to a font CDN. */
+
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+.amo{
+  --surface:#fafaf9;--surface-2:#f5f5f4;--line:#e7e5e4;--line-strong:#d6d3d1;
+  --text:#0c0a09;--muted:#57534e;--faint:#78716c;
+  --f1:#f97316;--f2:#fbbf24;--ember:#ea580c;--fink:#9a3412;--ftint:#fff1e6;
+  --grot:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-family:var(--grot);font-size:15px;line-height:1.5;color:#0c0a09;text-align:left;-webkit-font-smoothing:antialiased
+}
+.amo *,.amo *::before,.amo *::after{box-sizing:border-box}
+/* Booknetic's admin sets font-family on * — every element, not by inheritance — so the screen
+   names its type on every element too; the mono classes below are more specific and win */
+.amo,.amo *{font-family:var(--grot)}
+.amo p,.amo h2,.amo h3,.amo h4,.amo ul,.amo ol,.amo li{margin:0;padding:0;font-family:inherit;letter-spacing:inherit;text-transform:none}
+.amo ul,.amo ol{list-style:none}
+.amo button{font:inherit;color:inherit}
+.amo img{max-width:100%;height:auto;border:0}
+.amo a{color:#9a3412;text-decoration:none;box-shadow:none}
+.amo a:hover{color:#0c0a09}
+.amo a:focus,.amo button:focus{box-shadow:none;outline:none}
+.amo a:focus-visible,.amo button:focus-visible{outline:2px solid #ea580c;outline-offset:2px;border-radius:6px}
+.amo .amo-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* the frame, on a page of its own (a free plugin); in a hub the hub draws it */
+.amo .amo-frame{background:#ffffff;border:1px solid #e7e5e4;border-radius:16px;margin-top:10px}
+.amo .amo-hub-h{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 30px 0}
+.amo .amo-hub-brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:600;letter-spacing:-0.03em}
+.amo .amo-hub-brand span{font-weight:500;color:var(--muted);letter-spacing:-0.02em}
+.amo .amo-hub-help{font-size:15px;color:#0c0a09;border-bottom:1px solid #0c0a09}
+.amo .amo-hub-rule{height:16px;border-bottom:1px solid #e7e5e4}
+.amo .amo-frame-b{padding:30px}
+.amo.amo-card-host{background:#ffffff;border:1px solid #e8eaf0;border-radius:14px;padding:30px;margin-top:26px}
+
+/* type */
+.amo .amo-mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;font-weight:500}
+.amo .amo-mm{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.amo .amo-eyebrow{color:var(--fink)}
+.amo .amo-fdot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:linear-gradient(45deg,var(--f1),var(--f2))}
+
+/* head */
+.amo .amo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px 40px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.amo .amo-head-l{display:flex;flex-direction:column;gap:10px;max-width:44em;flex:1 1 420px;min-width:0}
+.amo .amo-live{display:inline-flex;align-items:center;gap:8px}
+.amo .amo-title{font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-0.03em;color:#0c0a09}
+.amo .amo-lede{font-size:15.5px;line-height:1.6;color:var(--muted)}
+.amo .amo-only{display:flex;gap:10px;align-items:flex-start;flex:0 1 340px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.45;color:var(--muted)}
+.amo .amo-only svg{flex:none;margin-top:1px;color:#0c0a09}
+.amo .amo-only b{color:#0c0a09;font-weight:600}
+
+/* filter + tally */
+.amo .amo-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;margin-top:20px}
+.amo .amo-seg{display:inline-flex;padding:4px;gap:4px;border-radius:11px;background:var(--surface-2);max-width:100%}
+.amo .amo-seg button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:transparent;font-family:var(--grot);font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.amo .amo-seg button b{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--faint)}
+.amo .amo-seg button[aria-pressed="true"]{background:#ffffff;color:#0c0a09;box-shadow:0 1px 2px rgba(12,10,9,.12)}
+.amo .amo-seg button[aria-pressed="true"] b{color:var(--fink)}
+.amo .amo-tally{display:flex;flex-wrap:wrap;gap:6px 16px}
+.amo .amo-tally span{display:inline-flex;align-items:center;gap:7px}
+.amo .amo-k{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.amo .amo-k-active{background:linear-gradient(45deg,var(--f1),var(--f2))}
+.amo .amo-k-installed{border:1.5px solid #78716c}
+.amo .amo-k-none{border:1.5px dashed #a8a29e}
+
+/* the note after switching one on */
+.amo .amo-toast{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px;padding:10px 10px 10px 16px;border-radius:12px;border:1px solid #fed7aa;background:var(--ftint);font-size:14.5px;color:#0c0a09}
+.amo .amo-toast p{flex:1 1 220px;min-width:0}
+.amo .amo-toast .amo-x{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;color:var(--muted)}
+.amo .amo-toast .amo-x:hover{background:#ffffff}
+.amo .amo-toast[hidden]{display:none}
+
+/* sections */
+.amo .amo-sec{margin-top:32px}
+.amo .amo-sec[hidden]{display:none}
+.amo .amo-sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;padding-bottom:12px;border-bottom:1px solid #0c0a09}
+.amo .amo-sec-h h3{font-size:17px;font-weight:700;letter-spacing:-0.015em;color:#0c0a09}
+.amo .amo-cv{display:block;flex:none;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1c1917}
+.amo .amo-cv img{display:block;width:100%;height:100%;object-fit:cover}
+.amo .amo-state{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex:none}
+.amo .amo-st-active{background:var(--ftint);color:var(--fink)}
+.amo .amo-st-installed{background:var(--surface-2);color:var(--muted)}
+.amo .amo-st-none{background:#ffffff;color:var(--faint);border:1px solid var(--line)}
+
+/* installed, not switched on: the one-click win */
+.amo .amo-ready{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.amo .amo-r-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:19px;font-weight:700;letter-spacing:-0.02em}
+.amo .amo-r-line{margin-top:5px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.amo .amo-r-act{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.amo .amo-r-act form{margin:0}
+
+/* not on this site yet */
+.amo .amo-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 32px) / 3)),1fr));gap:16px;margin-top:18px}
+.amo .amo-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:#ffffff;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.amo .amo-card:hover{border-color:var(--line-strong);box-shadow:0 24px 50px -40px rgba(12,10,9,.45)}
+.amo .amo-card .amo-cv{border-radius:0}
+.amo .amo-card-b{display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;flex-grow:1}
+.amo .amo-card-top{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.amo .amo-card-name{font-size:19px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;color:#0c0a09}
+.amo .amo-card-line{font-size:14.5px;line-height:1.5;color:var(--muted)}
+.amo .amo-needs{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--muted)}
+.amo .amo-needs .amo-fdot{margin-top:5px}
+.amo .amo-needs b{color:#0c0a09;font-weight:600}
+.amo .amo-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.amo .amo-amt{font-weight:700;font-size:26px;letter-spacing:-0.03em;line-height:1}
+.amo .amo-was{font-family:var(--mono);font-size:14px;color:var(--faint)}
+.amo .amo-was s{text-decoration-color:#ea580c;text-decoration-thickness:1.5px}
+.amo .amo-price .amo-mm{margin-left:auto}
+.amo .amo-fine{font-size:12.5px;line-height:1.4;color:var(--faint);text-align:center}
+.amo .amo-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding-top:6px;border-top:1px solid var(--line)}
+.amo .amo-links a{display:inline-flex;align-items:center;gap:5px;min-height:34px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.amo .amo-links a svg{flex:none}
+
+/* buttons — the same coal and ghost as the Payments hub */
+.amo .amo-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;cursor:pointer;line-height:1.2;transition:background-color .2s,border-color .2s,color .2s}
+.amo .amo-btn-coal,.amo a.amo-btn-coal{background:#0c0a09;color:#ffffff;border:1px solid #0c0a09}
+.amo .amo-btn-coal:hover,.amo a.amo-btn-coal:hover{background:#292524;border-color:#292524;color:#ffffff}
+.amo .amo-btn-ghost,.amo a.amo-btn-ghost{background:#ffffff;color:#0c0a09;border:1px solid var(--line-strong)}
+.amo .amo-btn-ghost:hover,.amo a.amo-btn-ghost:hover{background:var(--surface-2);color:#0c0a09}
+.amo .amo-btn-sm{min-height:36px;padding:0 13px;font-size:10.5px}
+.amo .amo-btn-full{width:100%}
+
+/* already on this site */
+.amo .amo-have{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.amo .amo-have .amo-cv{border-radius:8px}
+.amo .amo-have-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16.5px;font-weight:600;letter-spacing:-0.01em}
+.amo .amo-have-line{font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:3px}
+.amo .amo-you{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.amo .amo-have-act{display:flex;align-items:center;gap:14px}
+.amo .amo-tl{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.amo .amo-empty{padding:22px 0 4px;color:var(--muted);font-size:15px}
+
+/* foot */
+.amo .amo-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 28px;margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
+.amo .amo-foot ul{display:flex;flex-direction:column;gap:4px;max-width:46em}
+.amo .amo-foot li{display:flex;gap:9px;align-items:flex-start}
+.amo .amo-foot li .amo-fdot{margin-top:7px;width:6px;height:6px}
+.amo .amo-out{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+
+/* WordPress admin's own breakpoint */
+@media (max-width:782px){
+  .amo .amo-frame{border-radius:12px}
+  .amo .amo-hub-h{padding:16px 16px 0}
+  .amo .amo-hub-brand{font-size:18px}
+  .amo .amo-frame-b{padding:20px 16px 22px}
+  .amo.amo-card-host{padding:20px 16px 22px;margin-top:16px}
+  .amo .amo-head{gap:14px}
+  .amo .amo-head-l{flex-basis:100%}
+  .amo .amo-title{font-size:25px}
+  .amo .amo-lede{font-size:15px}
+  .amo .amo-only{flex-basis:100%}
+  .amo .amo-seg{display:flex;width:100%}
+  .amo .amo-seg button{flex:1 1 0;justify-content:center;padding:0 6px;gap:6px;font-size:13.5px}
+  .amo .amo-ready{grid-template-columns:96px minmax(0,1fr);gap:12px 14px}
+  .amo .amo-r-name{font-size:17px}
+  .amo .amo-r-line{font-size:14px}
+  .amo .amo-r-act{grid-column:1 / -1;align-items:stretch;text-align:center}
+  .amo .amo-r-act .amo-btn{width:100%}
+  .amo .amo-cards{grid-template-columns:minmax(0,1fr)}
+  .amo .amo-have{grid-template-columns:80px minmax(0,1fr);gap:10px 14px;align-items:start}
+  .amo .amo-have .amo-state,.amo .amo-have-act{grid-column:2;justify-self:start}
+  .amo .amo-have-act{flex-wrap:wrap;gap:8px 14px}
+}
+@media (prefers-reduced-motion:reduce){.amo *,.amo *::before,.amo *::after{transition-duration:0s !important}}
+.amo .amo-toast-err{border-color:#fecaca;background:#fef2f2}

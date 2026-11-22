@@ -17,6 +17,13 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+// "More from Alovio": the other Alovio plugins, on one page in wp-admin. The module is shared by every
+// Alovio plugin; the newest copy on the site loads once (lib/alovio-more/alovio-more.php).
+if ( is_readable( __DIR__ . '/lib/alovio-more/alovio-more.php' ) ) {
+	require_once __DIR__ . '/lib/alovio-more/alovio-more.php';
+	alovio_more_host( array( 'plugin' => 'corelabs-product-options', 'name' => 'Product Options', 'platforms' => array( 'woocommerce', 'wordpress' ), 'menu' => 'woocommerce' ) );
+}
+
 define( 'CLPO_VERSION', '2.7.0' );
 define( 'CLPO_FILE', __FILE__ );
 define( 'CLPO_PATH', plugin_dir_path( __FILE__ ) );
