@@ -5,7 +5,7 @@ Tags: product options, extra fields, add-ons, conditional logic, woocommerce
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,10 @@ The plugin then sends nothing at all, and the More from Alovio page shows the li
 
 == Changelog ==
 
+= 2.8.1 =
+* Fix: an option group's "Specific products" search now finds draft, pending, private and scheduled products too, each marked with its status, so you can set up a product's options before you publish it. Trashed products stay out.
+* Fix: the products and categories a saved group applies to are listed by name when you open the group again, instead of as #12.
+
 = 2.8.0 =
 * New: More from Alovio — the other Alovio plugins for WooCommerce and WordPress, on one page in wp-admin (under WooCommerce when one of ours lives there, else under the plugin's own menu): what is already on the site, one click to switch on what is installed but off, and what is not here yet. One page per site however many Alovio plugins you run; only administrators see it.
 
@@ -209,6 +213,9 @@ The plugin then sends nothing at all, and the More from Alovio page shows the li
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.8.1 =
+Assign option groups to draft, pending, private and scheduled products from the "Specific products" search.
 
 = 2.4.1 =
 Fixes option and choice-field text rendering larger than the fields around it on themes that style legend and label elements directly.

@@ -1,15 +1,36 @@
-import { useState } from '@wordpress/element';
+import { useState, useEffect, useRef } from '@wordpress/element';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { RadioControl, ComboboxControl, TextControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { STORE } from '../store';
+import { pickerLabel, idsToLookUp } from '../pickerLabels';
 
 const T = 'corelabs-product-options';
 
 /** Async search-select against a clpo/v1 picker route; picked items become chips. */
-function Picker( { route, ids, labels, onAdd, onRemove, placeholder } ) {
+function Picker( { route, ids, labels, onAdd, onRemove, onLabels, placeholder } ) {
 	const [ options, setOptions ] = useState( [] );
+	const asked = useRef( new Set() );
+
+	// A saved group stores ids only: name them once instead of showing "#12".
+	const idsKey = ids.join( ',' );
+	useEffect( () => {
+		const missing = idsToLookUp( ids, labels, asked.current );
+		if ( ! missing.length ) {
+			return;
+		}
+		missing.forEach( ( id ) => asked.current.add( id ) );
+		apiFetch( { path: `clpo/v1/${ route }?include=${ missing.join( ',' ) }` } )
+			.then( ( items ) => {
+				const found = {};
+				items.forEach( ( i ) => {
+					found[ i.id ] = pickerLabel( i );
+				} );
+				onLabels( found );
+			} )
+			.catch( () => {} );
+	}, [ route, idsKey ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const search = ( q ) => {
 		if ( ! q || q.length < 2 ) {
@@ -20,7 +41,7 @@ function Picker( { route, ids, labels, onAdd, onRemove, placeholder } ) {
 			.then( ( items ) => setOptions(
 				items
 					.filter( ( i ) => ! ids.includes( i.id ) )
-					.map( ( i ) => ( { value: String( i.id ), label: i.path || i.name } ) )
+					.map( ( i ) => ( { value: String( i.id ), label: pickerLabel( i ) } ) )
 			) )
 			.catch( () => setOptions( [] ) );
 	};
@@ -71,6 +92,7 @@ export default function Assignment() {
 	const removeId = ( id ) => {
 		setAssignment( { mode: assignment.mode, ids: assignment.ids.filter( ( x ) => x !== id ) } );
 	};
+	const addLabels = ( found ) => setLabels( ( l ) => ( { ...l, ...found } ) );
 
 	return (
 		<div className="clpo-assignment">
@@ -82,7 +104,11 @@ export default function Assignment() {
 					{ label: __( 'Products in categories…', T ), value: 'categories' },
 					{ label: __( 'Specific products…', T ), value: 'products' },
 				] }
-				onChange={ ( mode ) => setAssignment( { mode, ids: [] } ) }
+				onChange={ ( mode ) => {
+					// Product and category ids overlap: drop the other mode's names.
+					setLabels( {} );
+					setAssignment( { mode, ids: [] } );
+				} }
 			/>
 
 			{ assignment.mode === 'categories' && (
@@ -92,6 +118,7 @@ export default function Assignment() {
 					labels={ labels }
 					onAdd={ addId }
 					onRemove={ removeId }
+					onLabels={ addLabels }
 					placeholder={ __( 'Search categories…', T ) }
 				/>
 			) }
@@ -102,6 +129,7 @@ export default function Assignment() {
 					labels={ labels }
 					onAdd={ addId }
 					onRemove={ removeId }
+					onLabels={ addLabels }
 					placeholder={ __( 'Search products…', T ) }
 				/>
 			) }

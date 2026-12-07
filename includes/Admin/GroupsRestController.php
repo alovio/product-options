@@ -239,39 +239,96 @@ final class GroupsRestController {
 		return rest_ensure_response( $copy );
 	}
 
-	/** @param \WP_REST_Request $request */
-	public function search_products( $request ) {
-		$q     = (string) $request->get_param( 'q' );
-		// wc_get_products() has no free-text search arg — plain WP_Query 's' does.
-		$posts = get_posts(
-			array(
-				'post_type'   => 'product',
-				'post_status' => 'publish',
-				's'           => $q,
-				'numberposts' => 20,
-			)
+	/**
+	 * Product statuses the "Specific products" picker offers. Not only
+	 * published: stores build products as drafts and set up their options
+	 * before going live, and a group applies to a product by id whatever its
+	 * status.
+	 */
+	public const PICKER_STATUSES = array( 'publish', 'future', 'draft', 'pending', 'private' );
+
+	/**
+	 * Pure: "1, 2,x,2" -> [1, 2]. Positive, unique, at most 100.
+	 *
+	 * @param mixed $raw
+	 * @return int[]
+	 */
+	public static function parse_ids( $raw ): array {
+		$ids = array_filter(
+			array_map( 'intval', explode( ',', (string) $raw ) ),
+			static function ( $n ) {
+				return $n > 0;
+			}
 		);
+		return array_slice( array_values( array_unique( $ids ) ), 0, 100 );
+	}
+
+	/**
+	 * Pure: one picker row. `status` is empty for a published product, else
+	 * the status's display name ("Draft", "Scheduled"…), shown next to it.
+	 */
+	public static function product_item( int $id, string $title, string $status, string $status_label ): array {
+		return array(
+			'id'     => $id,
+			'name'   => $title,
+			'status' => 'publish' === $status ? '' : $status_label,
+		);
+	}
+
+	/**
+	 * GET /products/search?q=ring searches by title; ?include=12,40 returns
+	 * those products instead, so the builder can name the ones a saved group
+	 * already holds.
+	 *
+	 * @param \WP_REST_Request $request
+	 */
+	public function search_products( $request ) {
+		$include = self::parse_ids( $request->get_param( 'include' ) );
+		$args    = array(
+			'post_type'   => 'product',
+			'post_status' => self::PICKER_STATUSES,
+			'numberposts' => 20,
+		);
+		if ( array() !== $include ) {
+			$args['post__in']    = $include;
+			$args['orderby']     = 'post__in';
+			$args['numberposts'] = count( $include );
+		} else {
+			// wc_get_products() has no free-text search arg — plain WP_Query 's' does.
+			$args['s'] = (string) $request->get_param( 'q' );
+		}
 		$items = array();
-		foreach ( $posts as $p ) {
-			$items[] = array(
-				'id'   => (int) $p->ID,
-				'name' => (string) $p->post_title,
+		foreach ( get_posts( $args ) as $p ) {
+			$status_obj = get_post_status_object( (string) $p->post_status );
+			$items[]    = self::product_item(
+				(int) $p->ID,
+				(string) $p->post_title,
+				(string) $p->post_status,
+				$status_obj ? (string) $status_obj->label : (string) $p->post_status
 			);
 		}
 		return rest_ensure_response( $items );
 	}
 
-	/** @param \WP_REST_Request $request */
+	/**
+	 * GET /categories/search?q=rin, or ?include=3,9 for the given ones.
+	 *
+	 * @param \WP_REST_Request $request
+	 */
 	public function search_categories( $request ) {
-		$q     = (string) $request->get_param( 'q' );
-		$terms = get_terms(
-			array(
-				'taxonomy'   => 'product_cat',
-				'name__like' => $q,
-				'number'     => 20,
-				'hide_empty' => false,
-			)
+		$include = self::parse_ids( $request->get_param( 'include' ) );
+		$args    = array(
+			'taxonomy'   => 'product_cat',
+			'number'     => 20,
+			'hide_empty' => false,
 		);
+		if ( array() !== $include ) {
+			$args['include'] = $include;
+			$args['number']  = count( $include );
+		} else {
+			$args['name__like'] = (string) $request->get_param( 'q' );
+		}
+		$terms = get_terms( $args );
 		$items = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 			$path      = array();
