@@ -44,14 +44,13 @@ $c = $m['counts'];
   <div class="amo-bar">
     <div class="amo-seg" role="group" aria-label="Show" data-amo-seg hidden>
       <button type="button" data-amo-show="all" aria-pressed="true">All <b><?php echo (int) $c['all']; ?></b></button>
-      <button type="button" data-amo-show="new" aria-pressed="false">Not here yet <b><?php echo (int) $c['new']; ?></b></button>
+      <?php foreach ($m['groups'] as $g) : ?>
+      <button type="button" data-amo-show="<?php echo $esc($g['key']); ?>" aria-pressed="false"><?php echo $esc($g['key'] === 'themes' ? 'Themes' : ($m['booknetic'] ? 'Add-ons' : 'Plugins')); ?> <b><?php echo (int) count($g['items']); ?></b></button>
+      <?php endforeach; ?>
+      <?php if ($m['here']) : ?>
       <button type="button" data-amo-show="here" aria-pressed="false">On this site <b><?php echo (int) $c['here']; ?></b></button>
+      <?php endif; ?>
     </div>
-    <p class="amo-tally amo-mm">
-      <span><span class="amo-k amo-k-active" aria-hidden="true"></span><?php echo (int) $c['active']; ?> active</span>
-      <span><span class="amo-k amo-k-installed" aria-hidden="true"></span><?php echo (int) $c['ready']; ?> installed, off</span>
-      <span><span class="amo-k amo-k-none" aria-hidden="true"></span><?php echo (int) $c['new']; ?> not installed</span>
-    </p>
   </div>
 
   <?php if ($m['justOn']) : $j = $m['justOn']; ?>
@@ -67,50 +66,15 @@ $c = $m['counts'];
   <div class="amo-toast amo-toast-err" role="alert"><span class="amo-fdot" aria-hidden="true"></span><p><?php echo $esc($m['error']); ?></p></div>
   <?php endif; ?>
 
-  <?php if ($m['ready']) : ?>
-  <section class="amo-sec" aria-labelledby="amo-ready" data-amo-in="here">
-    <div class="amo-sec-h"><h3 id="amo-ready">Installed, not switched on</h3><span class="amo-mm">Already on this site — one click, no download</span></div>
-    <?php foreach ($m['ready'] as $it) : ?>
-    <div class="amo-ready">
-      <a class="amo-cv" href="<?php echo $esc($it['url']); ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><?php if (!empty($it['cover'])) : ?><img src="<?php echo $esc($it['cover']); ?>" width="1280" height="720" alt="" loading="lazy" decoding="async"><?php endif; ?></a>
-      <div>
-        <div class="amo-r-name"><?php echo $esc($it['name']); ?><span class="amo-state amo-st-installed"><span class="amo-k amo-k-installed" aria-hidden="true"></span>Installed, not active</span></div>
-        <p class="amo-r-line"><?php echo $esc($it['line']); ?></p>
-      </div>
-      <div class="amo-r-act">
-        <?php if (!empty($it['isTheme'])) : ?>
-        <?php if ($m['canSwitchThemes'] && !empty($it['themeUrl'])) : ?>
-        <a class="amo-btn amo-btn-coal" href="<?php echo $esc($it['themeUrl']); ?>">Preview <?php echo $esc($it['name']); ?> in Themes</a>
-        <?php else : ?>
-        <span class="amo-mm">An administrator can switch to it under Appearance › Themes</span>
-        <?php endif; ?>
-        <?php elseif ($m['canActivate']) : ?>
-        <form method="post" action="<?php echo $esc($m['activateUrl']); ?>">
-          <input type="hidden" name="action" value="alovio_more_activate">
-          <input type="hidden" name="product" value="<?php echo $esc($it['slug']); ?>">
-          <input type="hidden" name="return" value="<?php echo $esc($m['returnUrl']); ?>">
-          <input type="hidden" name="_wpnonce" value="<?php echo $esc($m['nonce']); ?>">
-          <button type="submit" class="amo-btn amo-btn-coal">Activate <?php echo $esc($it['name']); ?></button>
-        </form>
-        <?php else : ?>
-        <span class="amo-mm">An administrator can switch it on under Plugins</span>
-        <?php endif; ?>
-        <?php if (!empty($it['docs'])) : ?><a class="amo-mm" href="<?php echo $esc($it['docs']); ?>" target="_blank" rel="noopener">What it does first ↗</a><?php endif; ?>
-      </div>
-    </div>
-    <?php endforeach; ?>
-  </section>
-  <?php endif; ?>
-
-  <section class="amo-sec" aria-labelledby="amo-new" data-amo-in="new">
-    <div class="amo-sec-h"><h3 id="amo-new">Not on this site yet</h3><span class="amo-mm"><?php echo $esc($m['buyRule']); ?></span></div>
-    <?php if ($m['fresh']) : ?>
+  <?php foreach ($m['groups'] as $g) : ?>
+  <section class="amo-sec" aria-labelledby="amo-g-<?php echo $esc($g['key']); ?>" data-amo-in="<?php echo $esc($g['key']); ?>">
+    <div class="amo-sec-h"><h3 id="amo-g-<?php echo $esc($g['key']); ?>"><?php echo $esc($g['title']); ?> <span class="amo-n"><?php echo (int) count($g['items']); ?></span></h3><span class="amo-mm"><?php echo $esc($g['note']); ?></span></div>
     <div class="amo-cards">
-      <?php foreach ($m['fresh'] as $it) : ?>
+      <?php foreach ($g['items'] as $it) : ?>
       <article class="amo-card" aria-labelledby="amo-p-<?php echo $esc($it['slug']); ?>">
         <a class="amo-cv" href="<?php echo $esc($it['url']); ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><?php if (!empty($it['cover'])) : ?><img src="<?php echo $esc($it['cover']); ?>" width="1280" height="720" alt="" loading="lazy" decoding="async"><?php endif; ?></a>
         <div class="amo-card-b">
-          <div class="amo-card-top"><span class="amo-state amo-st-none"><span class="amo-k amo-k-none" aria-hidden="true"></span>Not installed</span><h4 class="amo-card-name" id="amo-p-<?php echo $esc($it['slug']); ?>"><?php echo $esc($it['name']); ?></h4></div>
+          <h4 class="amo-card-name" id="amo-p-<?php echo $esc($it['slug']); ?>"><?php echo $esc($it['name']); ?></h4>
           <p class="amo-card-line"><?php echo $esc($it['line']); ?></p>
           <?php if (!empty($it['need'])) : ?>
           <p class="amo-needs"><span class="amo-fdot" aria-hidden="true"></span><span><b>Needs <?php echo $esc($it['need']['name']); ?>.</b> <?php echo $esc($it['need']['note']); ?></span></p>
@@ -121,7 +85,6 @@ $c = $m['counts'];
             <span class="amo-mm"><?php echo $esc($it['terms']); ?></span>
           </div>
           <a class="amo-btn amo-btn-coal amo-btn-full" href="<?php echo $esc($it['get']); ?>" target="_blank" rel="noopener"><?php echo $esc($it['cta']); ?><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
-          <p class="amo-fine"><?php echo $esc($it['fine']); ?></p>
           <div class="amo-links">
             <a href="<?php echo $esc($it['url']); ?>" target="_blank" rel="noopener">Product page<?php echo $out; ?></a>
             <?php if (!empty($it['demo'])) : ?><a href="<?php echo $esc($it['demo']); ?>" target="_blank" rel="noopener">Live demo<?php echo $out; ?></a><?php endif; ?>
@@ -131,24 +94,50 @@ $c = $m['counts'];
       </article>
       <?php endforeach; ?>
     </div>
-    <?php else : ?>
-    <p class="amo-empty">Every Alovio product for <?php echo $esc($m['platName']); ?> is on this site. New ones show up here as soon as they’re out.</p>
-    <?php endif; ?>
   </section>
+  <?php endforeach; ?>
 
-  <?php if ($m['have']) : ?>
-  <section class="amo-sec" aria-labelledby="amo-have" data-amo-in="here">
-    <div class="amo-sec-h"><h3 id="amo-have">Active on this site</h3><span class="amo-mm">Licences and updates live in each plugin</span></div>
-    <?php foreach ($m['have'] as $it) : ?>
+  <?php if (!$m['groups']) : ?>
+  <section class="amo-sec" data-amo-in="all">
+    <p class="amo-empty">Every Alovio product for <?php echo $esc($m['platName']); ?> is on this site. New ones show up here as soon as they’re out.</p>
+  </section>
+  <?php endif; ?>
+
+  <?php if ($m['here']) : ?>
+  <section class="amo-sec" aria-labelledby="amo-here" data-amo-in="here">
+    <div class="amo-sec-h"><h3 id="amo-here">On this site <span class="amo-n"><?php echo (int) $c['here']; ?></span></h3><span class="amo-mm">Licences and updates live in each product</span></div>
+    <?php foreach ($m['here'] as $it) : $on = $it['state'] === 'active'; ?>
     <div class="amo-have">
       <span class="amo-cv" aria-hidden="true"><?php if (!empty($it['cover'])) : ?><img src="<?php echo $esc($it['cover']); ?>" width="1280" height="720" alt="" loading="lazy" decoding="async"><?php endif; ?></span>
       <div>
         <div class="amo-have-name"><?php echo $esc($it['name']); ?><?php if ($it['self']) : ?><span class="amo-you">· you’re here</span><?php endif; ?></div>
         <p class="amo-have-line"><?php echo $esc($it['line']); ?></p>
       </div>
+      <?php if ($on) : ?>
       <span class="amo-state amo-st-active"><span class="amo-k amo-k-active" aria-hidden="true"></span>Active</span>
+      <?php else : ?>
+      <span class="amo-state amo-st-installed"><span class="amo-k amo-k-installed" aria-hidden="true"></span>Installed, off</span>
+      <?php endif; ?>
       <div class="amo-have-act">
+        <?php if ($on) : ?>
         <?php if (!empty($it['open'])) : ?><a class="amo-btn amo-btn-ghost amo-btn-sm" href="<?php echo $esc($it['open']); ?>">Open</a><?php endif; ?>
+        <?php elseif (!empty($it['isTheme'])) : ?>
+        <?php if ($m['canSwitchThemes'] && !empty($it['themeUrl'])) : ?>
+        <a class="amo-btn amo-btn-coal amo-btn-sm" href="<?php echo $esc($it['themeUrl']); ?>">Preview in Themes</a>
+        <?php else : ?>
+        <span class="amo-mm">An administrator can switch to it under Appearance</span>
+        <?php endif; ?>
+        <?php elseif ($m['canActivate']) : ?>
+        <form method="post" action="<?php echo $esc($m['activateUrl']); ?>">
+          <input type="hidden" name="action" value="alovio_more_activate">
+          <input type="hidden" name="product" value="<?php echo $esc($it['slug']); ?>">
+          <input type="hidden" name="return" value="<?php echo $esc($m['returnUrl']); ?>">
+          <input type="hidden" name="_wpnonce" value="<?php echo $esc($m['nonce']); ?>">
+          <button type="submit" class="amo-btn amo-btn-coal amo-btn-sm">Activate</button>
+        </form>
+        <?php else : ?>
+        <span class="amo-mm">An administrator can switch it on under Plugins</span>
+        <?php endif; ?>
         <?php if (!empty($it['docs'])) : ?><a class="amo-tl" href="<?php echo $esc($it['docs']); ?>" target="_blank" rel="noopener">Docs ↗</a><?php endif; ?>
       </div>
     </div>

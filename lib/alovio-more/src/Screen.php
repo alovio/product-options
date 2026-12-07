@@ -62,6 +62,21 @@ final class Screen
             return (int) $b['self'] - (int) $a['self'];
         });
 
+        // Not on the site yet, by kind: the host's own line first, then the themes.
+        $kind = $booknetic ? 'Booknetic add-ons' : 'Plugins';
+        $groups = [];
+        foreach ([
+            ['plugins', $kind, $booknetic ? 'One-time · checkout on Code Heaven' : 'Free ones download from alovio.org · paid ones check out on Code Heaven', false],
+            ['themes', 'Themes', 'One-time · checkout on Code Heaven', true],
+        ] as [$key, $title, $note, $themes]) {
+            $items = array_values(array_filter($fresh, static function ($p) use ($themes) {
+                return $p['isTheme'] === $themes;
+            }));
+            if ($items) {
+                $groups[] = ['key' => $key, 'title' => $title, 'note' => $note, 'items' => $items];
+            }
+        }
+
         $justOn = null;
         if ($ctx['justOn'] !== '' && isset($bySlug[$ctx['justOn']]) && $bySlug[$ctx['justOn']]['state'] === Products::ACTIVE) {
             $justOn = $bySlug[$ctx['justOn']] + ['open' => $open($bySlug[$ctx['justOn']])];
@@ -73,8 +88,8 @@ final class Screen
             'booknetic' => $booknetic,
             'eyebrow' => ($checked ? 'Live from alovio.org · ' : '') . count($products) . ' for ' . ($booknetic ? 'Booknetic & themes' : 'WooCommerce, WordPress & themes'),
             'lede' => $booknetic
-                ? 'The other Alovio add-ons for Booknetic, and our WordPress themes: what’s already on this site, what’s one click from on, and what isn’t here yet. Paid ones are one-time purchases.'
-                : 'The other Alovio plugins for WooCommerce and WordPress, and our themes: what’s already on this site, what’s one click from on, and what isn’t here yet. Most of the plugins are free.',
+                ? 'The other Alovio add-ons for Booknetic, and our WordPress themes. Each is a one-time purchase; what’s already on this site is listed last.'
+                : 'The other Alovio plugins for WooCommerce and WordPress, and our WordPress themes. Most plugins are free; what’s already on this site is listed last.',
             // Booknetic SaaS has a platform and businesses on it; a regular Booknetic site has neither.
             'only' => $booknetic && $bkPage === 'booknetic-saas'
                 ? 'It’s shown to the platform owner. Businesses on your platform and their customers never see it.'
@@ -86,7 +101,13 @@ final class Screen
             'ready' => $ready,
             'fresh' => $fresh,
             'have' => $have,
-            'counts' => ['all' => count($products), 'new' => count($fresh), 'here' => count($ready) + count($have), 'active' => count($have), 'ready' => count($ready)],
+            // what the page shows: the kinds not here yet, then one list of what is (active first)
+            'groups' => $groups,
+            'here' => array_merge($have, $ready),
+            'kind' => $kind,
+            'counts' => ['all' => count($products), 'new' => count($fresh), 'here' => count($ready) + count($have), 'active' => count($have), 'ready' => count($ready),
+                'plugins' => count(array_filter($fresh, static function ($p) { return !$p['isTheme']; })),
+                'themes' => count(array_filter($fresh, static function ($p) { return $p['isTheme']; }))],
             'checked' => $checked ? self::ago($ctx['now'] - $checked) : null,
             'offline' => !empty($ctx['offline']),
             'justOn' => $justOn,

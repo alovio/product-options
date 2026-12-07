@@ -67,8 +67,6 @@
 .amo .amo-seg button b{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--faint)}
 .amo .amo-seg button[aria-pressed="true"]{background:#ffffff;color:#0c0a09;box-shadow:0 1px 2px rgba(12,10,9,.12)}
 .amo .amo-seg button[aria-pressed="true"] b{color:var(--fink)}
-.amo .amo-tally{display:flex;flex-wrap:wrap;gap:6px 16px}
-.amo .amo-tally span{display:inline-flex;align-items:center;gap:7px}
 .amo .amo-k{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .amo .amo-k-active{background:linear-gradient(45deg,var(--f1),var(--f2))}
 .amo .amo-k-installed{border:1.5px solid #78716c}
@@ -85,6 +83,7 @@
 .amo .amo-sec{margin-top:32px}
 .amo .amo-sec[hidden]{display:none}
 .amo .amo-sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;padding-bottom:12px;border-bottom:1px solid #0c0a09}
+.amo .amo-sec-h h3 .amo-n{margin-left:6px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--faint);vertical-align:2px}
 .amo .amo-sec-h h3{font-size:17px;font-weight:700;letter-spacing:-0.015em;color:#0c0a09}
 .amo .amo-cv{display:block;flex:none;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1c1917}
 .amo .amo-cv img{display:block;width:100%;height:100%;object-fit:cover}
@@ -93,20 +92,12 @@
 .amo .amo-st-installed{background:var(--surface-2);color:var(--muted)}
 .amo .amo-st-none{background:#ffffff;color:var(--faint);border:1px solid var(--line)}
 
-/* installed, not switched on: the one-click win */
-.amo .amo-ready{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-.amo .amo-r-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:19px;font-weight:700;letter-spacing:-0.02em}
-.amo .amo-r-line{margin-top:5px;font-size:14.5px;line-height:1.5;color:var(--muted)}
-.amo .amo-r-act{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.amo .amo-r-act form{margin:0}
-
-/* not on this site yet */
+/* not on this site yet: one grid per kind (plugins or add-ons, themes) */
 .amo .amo-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 32px) / 3)),1fr));gap:16px;margin-top:18px}
 .amo .amo-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:#ffffff;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .amo .amo-card:hover{border-color:var(--line-strong);box-shadow:0 24px 50px -40px rgba(12,10,9,.45)}
 .amo .amo-card .amo-cv{border-radius:0}
 .amo .amo-card-b{display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;flex-grow:1}
-.amo .amo-card-top{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .amo .amo-card-name{font-size:19px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;color:#0c0a09}
 .amo .amo-card-line{font-size:14.5px;line-height:1.5;color:var(--muted)}
 .amo .amo-needs{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--muted)}
@@ -117,7 +108,6 @@
 .amo .amo-was{font-family:var(--mono);font-size:14px;color:var(--faint)}
 .amo .amo-was s{text-decoration-color:#ea580c;text-decoration-thickness:1.5px}
 .amo .amo-price .amo-mm{margin-left:auto}
-.amo .amo-fine{font-size:12.5px;line-height:1.4;color:var(--faint);text-align:center}
 .amo .amo-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding-top:6px;border-top:1px solid var(--line)}
 .amo .amo-links a{display:inline-flex;align-items:center;gap:5px;min-height:34px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 .amo .amo-links a svg{flex:none}
@@ -131,13 +121,14 @@
 .amo .amo-btn-sm{min-height:36px;padding:0 13px;font-size:10.5px}
 .amo .amo-btn-full{width:100%}
 
-/* already on this site */
+/* on this site: active first, then installed but off, each with its one action */
 .amo .amo-have{display:grid;grid-template-columns:104px minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .amo .amo-have .amo-cv{border-radius:8px}
 .amo .amo-have-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16.5px;font-weight:600;letter-spacing:-0.01em}
 .amo .amo-have-line{font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:3px}
 .amo .amo-you{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
-.amo .amo-have-act{display:flex;align-items:center;gap:14px}
+.amo .amo-have-act{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:150px}
+.amo .amo-have-act form{margin:0}
 .amo .amo-tl{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .amo .amo-empty{padding:22px 0 4px;color:var(--muted);font-size:15px}
 
@@ -162,15 +153,10 @@
   .amo .amo-only{flex-basis:100%}
   .amo .amo-seg{display:flex;width:100%}
   .amo .amo-seg button{flex:1 1 0;justify-content:center;padding:0 6px;gap:6px;font-size:13.5px}
-  .amo .amo-ready{grid-template-columns:96px minmax(0,1fr);gap:12px 14px}
-  .amo .amo-r-name{font-size:17px}
-  .amo .amo-r-line{font-size:14px}
-  .amo .amo-r-act{grid-column:1 / -1;align-items:stretch;text-align:center}
-  .amo .amo-r-act .amo-btn{width:100%}
-  .amo .amo-cards{grid-template-columns:minmax(0,1fr)}
+       .amo .amo-cards{grid-template-columns:minmax(0,1fr)}
   .amo .amo-have{grid-template-columns:80px minmax(0,1fr);gap:10px 14px;align-items:start}
   .amo .amo-have .amo-state,.amo .amo-have-act{grid-column:2;justify-self:start}
-  .amo .amo-have-act{flex-wrap:wrap;gap:8px 14px}
+  .amo .amo-have-act{flex-wrap:wrap;gap:8px 14px;justify-content:flex-start;min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.amo *,.amo *::before,.amo *::after{transition-duration:0s !important}}
 .amo .amo-toast-err{border-color:#fecaca;background:#fef2f2}
