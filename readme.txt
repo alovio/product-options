@@ -92,6 +92,10 @@ Yes. The formula pricing mode evaluates decimal-safe expressions over your numbe
 
 Yes. The breakdown box tracks the selected variation's price, and percentage-mode options recalculate from it. The server prices from the variation too.
 
+= Does it work with a currency switcher? =
+
+Yes. Enter option prices in your store's currency. When a shopper switches currency, the option prices, the price breakdown and the cart follow the same rate as the product. Built in for WooPayments Multi-Currency, CURCY and FOX (WOOCS). Other switchers can pass their rate through the `clpo_currency_rate` filter.
+
 = How do file uploads work? =
 
 Files upload immediately on selection to a randomized, listing-protected folder after extension and real MIME checks, with a size cap and per-IP rate limiting. The cart shows the file names; the order stores an admin download link per file. Abandoned uploads are cleaned up automatically.
@@ -135,6 +139,8 @@ The plugin then sends nothing at all, and the More from Alovio page shows the li
 = 2.8.1 =
 * Fix: an option group's "Specific products" search now finds draft, pending, private and scheduled products too, each marked with its status, so you can set up a product's options before you publish it. Trashed products stay out.
 * Fix: the products and categories a saved group applies to are listed by name when you open the group again, instead of as #12.
+* Fix: with a currency switcher, option prices were shown unconverted on the product page ("+₹7.00" for a $7 option), and the cart converted the product's price twice, asking many times the right amount. Option prices, the price breakdown and the cart now follow the shopper's currency: WooPayments Multi-Currency, CURCY and FOX (WOOCS) are built in, others can use the new `clpo_currency_rate` filter.
+* Brand: the new alovio candle mark in the builder and hub headers. More from Alovio 1.0.3.
 
 = 2.8.0 =
 * New: More from Alovio — the other Alovio plugins for WooCommerce and WordPress, on one page in wp-admin (under WooCommerce when one of ours lives there, else under the plugin's own menu): what is already on the site, one click to switch on what is installed but off, and what is not here yet. One page per site however many Alovio plugins you run; only administrators see it.
@@ -215,7 +221,7 @@ The plugin then sends nothing at all, and the More from Alovio page shows the li
 == Upgrade Notice ==
 
 = 2.8.1 =
-Assign option groups to draft, pending, private and scheduled products from the "Specific products" search.
+Important if you use a currency switcher: the cart charged the wrong amount in other currencies. Also: assign option groups to draft products from the "Specific products" search.
 
 = 2.4.1 =
 Fixes option and choice-field text rendering larger than the fields around it on themes that style legend and label elements directly.

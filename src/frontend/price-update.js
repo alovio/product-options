@@ -63,12 +63,39 @@ export function computeBreakdown( fields, values, base = 0 ) {
 	return rows;
 }
 
+/**
+ * The breakdown as the shopper sees it. Option prices are in the store
+ * currency; a currency switcher shows the product (`base`) in the shopper's.
+ * Price in the store currency, a percentage of the base included, then
+ * convert every row at the switcher's rate (CLPO_FE.rate) — the same as the
+ * server does for the cart.
+ *
+ * @param {Array}  fields
+ * @param {Object} values
+ * @param {number} base   product price in the shopper's currency
+ * @param {number} rate   store → shopper currency rate (1 = none)
+ * @return {Array<{fieldId: string, label: string, amount: number}>} Rows.
+ */
+export function shopperBreakdown( fields, values, base = 0, rate = 1 ) {
+	const r = rate > 0 && isFinite( rate ) ? rate : 1;
+	return computeBreakdown( fields, values, base / r ).map( ( row ) => ( { ...row, amount: row.amount * r } ) );
+}
+
 export function computeAddonTotal( fields, values, base = 0 ) {
 	return computeBreakdown( fields, values, base ).reduce( ( t, r ) => t + r.amount, 0 );
 }
 
+/**
+ * Print an amount the way wc_price() would, including a switcher that
+ * converts at print time (CLPO_FE.displayRate, 1 for most stores).
+ *
+ * @param {number} amount
+ * @return {string} Formatted money.
+ */
 export function formatMoney( amount ) {
 	const c = ( typeof window !== 'undefined' && window.CLPO_FE ) || {};
+	const shown = parseFloat( c.displayRate );
+	amount = shown > 0 && isFinite( shown ) ? amount * shown : amount;
 	const decimals = typeof c.decimals === 'number' ? c.decimals : 2;
 	const sym = c.symbol || '';
 	const dsep = c.decimalSep || '.';
@@ -154,7 +181,7 @@ export function wireBreakdown( formEl, groups, boxEl, getBase ) {
 		const base = getBase();
 		const merged = [];
 		groups.forEach( ( g ) => {
-			merged.push( ...computeBreakdown( g.fields, readValues( formEl, g.fields ), base ) );
+			merged.push( ...shopperBreakdown( g.fields, readValues( formEl, g.fields ), base, parseFloat( cfg.rate ) || 1 ) );
 		} );
 		const rows = renderBreakdownRows( merged, base, labels );
 		boxEl.hidden = rows.length === 0;

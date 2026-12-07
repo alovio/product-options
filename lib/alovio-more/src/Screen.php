@@ -72,9 +72,12 @@ final class Screen
             'lede' => $booknetic
                 ? 'The other Alovio add-ons for Booknetic: what’s already on this site, what’s one click from on, and what isn’t here yet. Paid add-ons are one-time purchases.'
                 : 'The other Alovio plugins for WooCommerce and WordPress: what’s already on this site, what’s one click from on, and what isn’t here yet. Most of them are free.',
-            'only' => $booknetic
+            // Booknetic SaaS has a platform and businesses on it; a regular Booknetic site has neither.
+            'only' => $booknetic && $bkPage === 'booknetic-saas'
                 ? 'It’s shown to the platform owner. Businesses on your platform and their customers never see it.'
-                : 'It’s shown to site administrators. Your customers never see it.',
+                : ($booknetic
+                    ? 'It’s shown to site administrators. Your staff and customers never see it.'
+                    : 'It’s shown to site administrators. Your customers never see it.'),
             'platName' => $booknetic ? 'Booknetic' : 'WooCommerce and WordPress',
             'buyRule' => $booknetic ? 'One-time · checkout on Code Heaven' : 'Free ones download from alovio.org · paid ones check out on Code Heaven',
             'ready' => $ready,

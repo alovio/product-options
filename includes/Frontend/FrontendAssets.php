@@ -41,6 +41,10 @@ final class FrontendAssets {
 				'decimalSep'  => wc_get_price_decimal_separator(),
 				'thousandSep' => wc_get_price_thousand_separator(),
 				'position'    => get_option( 'woocommerce_currency_pos', 'left' ),
+				// Option prices are in the store currency; shown at this rate.
+				'rate'        => \CoreLabs\ProductOptions\Currency::rate(),
+				// …and printed at this one, as wc_price() would print them.
+				'displayRate' => \CoreLabs\ProductOptions\Currency::display_rate(),
 				'i18n'        => array(
 					'base'  => __( 'Base price', 'corelabs-product-options' ),
 					'total' => __( 'Total', 'corelabs-product-options' ),

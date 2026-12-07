@@ -9,7 +9,10 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
+/* position:relative keeps the screen-reader-only labels (.amo-vh, absolute) inside the screen: drawn
+   in a host's scroll box (Cuspan/Tendir settings), they otherwise escape it and stretch the page. */
 .amo{
+  position:relative;
   --surface:#fafaf9;--surface-2:#f5f5f4;--line:#e7e5e4;--line-strong:#d6d3d1;
   --text:#0c0a09;--muted:#57534e;--faint:#78716c;
   --f1:#f97316;--f2:#fbbf24;--ember:#ea580c;--fink:#9a3412;--ftint:#fff1e6;

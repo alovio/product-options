@@ -24,7 +24,7 @@ $c = $m['counts'];
 <?php if ($frame) : ?>
 <div class="amo-frame">
   <div class="amo-hub-h">
-    <span class="amo-hub-brand"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="amo-fl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f97316"></stop><stop offset="1" stop-color="#fbbf24"></stop></linearGradient></defs><path fill="url(#amo-fl)" d="M12 2c.5 4-2.5 5.5-4 8-1.4 2.4-1.3 5.4.6 7.6A7 7 0 0 0 19 13c0-3-2-4.5-3-7-.6 1.5-.4 2.8-1.5 3.5C14 7.5 13.5 4.5 12 2z"></path></svg>alovio</span>
+    <span class="amo-hub-brand"><svg width="19" height="19" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amo-fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f97316"></stop><stop offset="1" stop-color="#fbbf24"></stop></linearGradient></defs><path fill="url(#amo-fl)" d="M32 2 C32 9 36 13 41 18 C47 24 51 31 51 40 A19 19 0 0 1 13 40 C13 31 17 24 23 18 C28 13 32 9 32 2 Z"></path><path fill="#fde68a" d="M32 27 C32 32 36 35 38.5 38 C40.5 40.3 41.5 42.5 41.5 45 A9.5 9.5 0 0 1 22.5 45 C22.5 42.5 23.5 40.3 25.5 38 C28 35 32 32 32 27 Z"></path></svg>alovio</span>
     <a class="amo-hub-help" href="<?php echo $esc($homeUrl); ?>" target="_blank" rel="noopener">alovio.org ↗</a>
   </div>
   <div class="amo-hub-rule"></div>

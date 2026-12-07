@@ -19,13 +19,14 @@
 defined('ABSPATH') || exit;
 
 // This copy offers itself; the loader below picks the newest copy on the site.
-$GLOBALS['alovio_more']['copies'][__DIR__] = '1.0.0';
+$GLOBALS['alovio_more']['copies'][__DIR__] = '1.0.3';
 
 if (!function_exists('alovio_more_host')) {
     /**
-     * Register the plugin that carries this screen. A plugin with a hub of its own that shows the
-     * screen as a tab passes 'tab' => true; any other names its admin menu ('menu' => parent slug),
-     * and the module gives the screen one page per platform group under the best of those menus.
+     * Register the plugin that carries this screen. A plugin that draws the screen inside itself, as a
+     * hub tab or in its own settings, passes 'tab' => true; any other names its admin menu
+     * ('menu' => parent slug), and the module gives the screen one page per platform group under the
+     * best of those menus.
      *
      * @param array{plugin: string, name: string, platforms: list<string>, tab?: bool, menu?: string} $host
      */
@@ -54,9 +55,10 @@ if (!function_exists('alovio_more_host')) {
 
     /**
      * Print the screen inside a host: ['card' => true] in Booknetic's panel, ['frame' => true] on a
-     * page of its own, nothing in a hub that frames it already.
+     * page of its own, nothing in a hub that frames it already. In a view loaded over AJAX, pass
+     * 'return' => the admin page the visitor is on.
      *
-     * @param array{frame?: bool, card?: bool} $opts
+     * @param array{frame?: bool, card?: bool, return?: string} $opts
      */
     function alovio_more_render(string $host, array $opts = []): void
     {

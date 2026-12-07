@@ -103,7 +103,10 @@ final class Module
      * ['card' => true] for a white card (Essentials, in Booknetic's panel) or nothing (Payments,
      * whose hub already frames it); a page of its own passes ['frame' => true].
      *
-     * @param array{frame?: bool, card?: bool} $opts
+     * A screen drawn into a view that is loaded over AJAX (a plugin's settings view) passes 'return':
+     * the admin page the visitor is on. Without it, "Activate" would come back to admin-ajax.php.
+     *
+     * @param array{frame?: bool, card?: bool, return?: string} $opts
      */
     public static function render(string $host, array $opts = []): void
     {
@@ -111,19 +114,26 @@ final class Module
         if (!isset($hosts[$host]) || !alovio_more_can_see()) {
             return;
         }
+        $return = isset($opts['return']) ? (string) $opts['return'] : '';
+        // After "Activate" the page comes back with ?amo_on=…; an AJAX-loaded view only sees it there.
+        $query = $_GET;
+        if ($return !== '') {
+            parse_str((string) wp_parse_url($return, PHP_URL_QUERY), $fromReturn);
+            $query += $fromReturn;
+        }
         $installed = self::installed();
         $model = Screen::model(self::products($host), $hosts[$host], $installed, [
             'checkedAt' => self::catalog()->checkedAt(),
             'offline' => self::offline(),
             'now' => time(),
             'canActivate' => current_user_can('activate_plugins'),
-            'justOn' => isset($_GET['amo_on']) ? sanitize_key(wp_unslash((string) $_GET['amo_on'])) : '',
-            'error' => isset($_GET['amo_err']) ? sanitize_key(wp_unslash((string) $_GET['amo_err'])) : '',
+            'justOn' => isset($query['amo_on']) ? sanitize_key(wp_unslash((string) $query['amo_on'])) : '',
+            'error' => isset($query['amo_err']) ? sanitize_key(wp_unslash((string) $query['amo_err'])) : '',
             'adminUrl' => static function (string $path): string {
                 return admin_url($path);
             },
             'activateUrl' => admin_url('admin-post.php'),
-            'returnUrl' => remove_query_arg(['amo_on', 'amo_err']),
+            'returnUrl' => $return !== '' ? remove_query_arg(['amo_on', 'amo_err'], $return) : remove_query_arg(['amo_on', 'amo_err']),
             'nonce' => wp_create_nonce('alovio_more_activate'),
         ]);
         Screen::render(

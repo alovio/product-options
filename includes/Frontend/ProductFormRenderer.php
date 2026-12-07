@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace CoreLabs\ProductOptions\Frontend;
 
+use CoreLabs\ProductOptions\Currency;
 use CoreLabs\ProductOptions\Fields\FieldOptions;
 use CoreLabs\ProductOptions\Groups\GroupResolver;
 use CoreLabs\ProductOptions\Logic\ConditionalLogic;
@@ -71,7 +72,12 @@ final class ProductFormRenderer {
 		foreach ( $groups as $group ) {
 			// Seed with the fields' defaults, the same values the form renders
 			// with, so a priced default is in the total before JS takes over.
-			$rows = array_merge( $rows, \CoreLabs\ProductOptions\Cart\PriceCalculator::breakdown( $group, self::default_values( $group ), $decimals, $base ) );
+			// Priced in the store currency (a percentage of the base there too),
+			// then shown in the shopper's, the same as the cart does.
+			$rows = array_merge( $rows, \CoreLabs\ProductOptions\Cart\PriceCalculator::breakdown( $group, self::default_values( $group ), $decimals, Currency::to_store( $base ) ) );
+		}
+		foreach ( $rows as $i => $row ) {
+			$rows[ $i ]['amount'] = Currency::to_shopper( (float) $row['amount'] );
 		}
 
 		$fmt = static fn( float $amount ): string => self::money( $amount );
@@ -146,7 +152,7 @@ final class ProductFormRenderer {
 		$price = isset( $f['price'] ) ? (float) $f['price'] : 0.0;
 
 		$text = '';
-		$fmt  = static fn( float $amount ): string => self::money( $amount );
+		$fmt  = static fn( float $amount ): string => self::shopper_money( $amount );
 
 		// A formula decides the amount at runtime, so no per-option summary can
 		// be honest here — say so before anything else.
@@ -189,10 +195,16 @@ final class ProductFormRenderer {
 		return '' === $text ? '' : '<span class="apo-price-pill">' . esc_html( $text ) . '</span>';
 	}
 
+	/** An option price (store currency) as the shopper sees it, formatted. */
+	private static function shopper_money( float $store_amount ): string {
+		return self::money( Currency::to_shopper( $store_amount ) );
+	}
+
 	/**
-	 * Formatted money as PLAIN text. wc_price() returns markup whose currency
-	 * symbol is an HTML entity, so strip the tags and decode it — callers can
-	 * then escape once, and comparisons/tests see real characters.
+	 * Formatted money as PLAIN text, for an amount already in the shopper's
+	 * currency. wc_price() returns markup whose currency symbol is an HTML
+	 * entity, so strip the tags and decode it — callers can then escape once,
+	 * and comparisons/tests see real characters.
 	 */
 	private static function money( float $amount ): string {
 		if ( ! function_exists( 'wc_price' ) ) {
@@ -262,7 +274,7 @@ final class ProductFormRenderer {
 			/* translators: %s: percentage number */
 			$suffix = sprintf( __( '+%s%%', 'corelabs-product-options' ), (string) ( $price + 0 ) );
 		} else {
-			$suffix = '+' . self::money( $price );
+			$suffix = '+' . self::shopper_money( $price );
 		}
 
 		/**
@@ -530,7 +542,7 @@ final class ProductFormRenderer {
 				printf( '<input type="hidden" name="%s" value="yes" />', esc_attr( $name ) );
 				if ( 'formula' !== ( $f['priceMode'] ?? 'fixed' ) && (float) ( $f['price'] ?? 0 ) > 0 ) {
 					// Formula surcharges show live in the breakdown box instead.
-					printf( '<span class="apo-fee">+%s</span>', esc_html( self::money( (float) $f['price'] ) ) );
+					printf( '<span class="apo-fee">+%s</span>', esc_html( self::shopper_money( (float) $f['price'] ) ) );
 				}
 				break;
 			default: // text

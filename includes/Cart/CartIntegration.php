@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace CoreLabs\ProductOptions\Cart;
 
+use CoreLabs\ProductOptions\Currency;
 use CoreLabs\ProductOptions\Groups\GroupResolver;
 use CoreLabs\ProductOptions\Logic\ConditionalLogic;
 
@@ -83,7 +84,10 @@ final class CartIntegration {
 		}
 		$priced  = (int) $variation_id > 0 ? (int) $variation_id : (int) $product_id;
 		$product = wc_get_product( $priced );
-		$base    = $product ? (float) $product->get_price() : 0.0;
+		// Kept in the store currency, like the option prices: the price the
+		// shopper sees (a switcher may have converted it) back at its rate.
+		// recalculate() then hands the line to the switcher to convert once.
+		$base = $product ? Currency::to_store( (float) $product->get_price() ) : 0.0;
 		$posted  = $this->posted();
 
 		$entries = array();
@@ -149,6 +153,10 @@ final class CartIntegration {
 	 * still resolves are recomputed; orphaned entries reuse their stored
 	 * addon_total (no fatal, no silent free upgrade — spec §3.5.4).
 	 *
+	 * Base and options are both in the store currency, so the price set here
+	 * is too: a currency switcher converts it once on its way to the shopper,
+	 * the same as any product's price.
+	 *
 	 * @param \WC_Cart $cart
 	 */
 	public function recalculate( $cart ): void {
@@ -205,7 +213,7 @@ final class CartIntegration {
 				$f           = $fields[ $fid ] ?? null;
 				$item_data[] = array(
 					'key'   => ( $f && '' !== $f['label'] ) ? $f['label'] : $fid,
-					'value' => self::with_price( esc_html( self::format_value( $f, $val ) ), $amounts[ $fid ] ?? 0.0 ),
+					'value' => self::with_price( esc_html( self::format_value( $f, $val ) ), Currency::to_shopper( $amounts[ $fid ] ?? 0.0 ) ),
 				);
 			}
 			// Surcharge fields have no submitted value but do charge — list them
@@ -215,7 +223,7 @@ final class CartIntegration {
 				if ( $f && 'price' === ( $f['type'] ?? '' ) ) {
 					$item_data[] = array(
 						'key'   => ( '' !== $f['label'] ) ? $f['label'] : $fid,
-						'value' => self::with_price( '', $amount ),
+						'value' => self::with_price( '', Currency::to_shopper( $amount ) ),
 					);
 				}
 			}

@@ -113,11 +113,10 @@ body.clpo-hub-page #wpbody-content > .error { display: none; }
 .clpo-uic { display: block; flex: none; }
 
 .clpo-logo { display: flex; align-items: center; gap: 10px; font-weight: var(--clpo-fw-bold); font-size: var(--clpo-fs-lg); }
+/* The alovio mark sits straight on the coal header, no tile (brand: mark beside the name). */
 .clpo-logo .clpo-mark {
-	width: 28px; height: 28px; border-radius: 8px;
-	background: linear-gradient(135deg, var(--clpo-flame), var(--clpo-flame-deep));
+	width: 28px; height: 28px; flex: none;
 	display: flex; align-items: center; justify-content: center;
-	color: #fff; /* the flame inherits this */
 }
 .clpo-logo .clpo-flame { display: block; }
 .clpo-logo .clpo-sub { color: #a8a29e; font-weight: var(--clpo-fw-med); font-size: var(--clpo-fs-md); margin-left: 2px; }
