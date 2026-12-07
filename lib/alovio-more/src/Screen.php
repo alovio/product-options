@@ -35,7 +35,10 @@ final class Screen
         $ready = $fresh = $have = [];
         foreach ($products as $p) {
             $self = ($p['plugin'] ?? '') === ($host['plugin'] ?? null);
-            $base = $p + ['self' => $self, 'open' => $self ? null : $open($p)];
+            $theme = ($p['platform'] ?? '') === 'themes';
+            $base = $p + ['self' => $self, 'open' => $self ? null : $open($p), 'isTheme' => $theme,
+                // an installed theme is previewed and switched to under Appearance, not here
+                'themeUrl' => $theme && !empty($p['theme']) ? ($ctx['adminUrl'])('themes.php?theme=' . rawurlencode((string) $p['theme'])) : null];
             if ($p['state'] === Products::INSTALLED) {
                 $ready[] = $base;
             } elseif ($p['state'] === Products::ACTIVE) {
@@ -49,7 +52,7 @@ final class Screen
                 ];
                 $base['cta'] = $p['free'] ? 'Download free' : 'Buy on Code Heaven';
                 $base['get'] = $p['free'] || empty($p['buy']) ? $p['url'] : $p['buy'];
-                $base['terms'] = $p['free'] ? 'Free plugin' : 'One-time';
+                $base['terms'] = $p['free'] ? ($theme ? 'Free theme' : 'Free plugin') : 'One-time';
                 $base['fine'] = $p['free'] ? 'Direct download from alovio.org.' : 'Checkout on Code Heaven.';
                 $fresh[] = $base;
             }
@@ -68,10 +71,10 @@ final class Screen
         $checked = $ctx['checkedAt'];
         return [
             'booknetic' => $booknetic,
-            'eyebrow' => ($checked ? 'Live from alovio.org · ' : '') . count($products) . ' for ' . $plat,
+            'eyebrow' => ($checked ? 'Live from alovio.org · ' : '') . count($products) . ' for ' . ($booknetic ? 'Booknetic & themes' : 'WooCommerce, WordPress & themes'),
             'lede' => $booknetic
-                ? 'The other Alovio add-ons for Booknetic: what’s already on this site, what’s one click from on, and what isn’t here yet. Paid add-ons are one-time purchases.'
-                : 'The other Alovio plugins for WooCommerce and WordPress: what’s already on this site, what’s one click from on, and what isn’t here yet. Most of them are free.',
+                ? 'The other Alovio add-ons for Booknetic, and our WordPress themes: what’s already on this site, what’s one click from on, and what isn’t here yet. Paid ones are one-time purchases.'
+                : 'The other Alovio plugins for WooCommerce and WordPress, and our themes: what’s already on this site, what’s one click from on, and what isn’t here yet. Most of the plugins are free.',
             // Booknetic SaaS has a platform and businesses on it; a regular Booknetic site has neither.
             'only' => $booknetic && $bkPage === 'booknetic-saas'
                 ? 'It’s shown to the platform owner. Businesses on your platform and their customers never see it.'
@@ -89,6 +92,7 @@ final class Screen
             'justOn' => $justOn,
             'error' => ['failed' => 'WordPress couldn’t switch it on. Open Plugins to see why.', 'missing' => 'That plugin isn’t installed on this site any more.'][$ctx['error'] ?? ''] ?? null,
             'canActivate' => $ctx['canActivate'],
+            'canSwitchThemes' => !empty($ctx['canSwitchThemes']),
             'activateUrl' => $ctx['activateUrl'],
             'returnUrl' => $ctx['returnUrl'],
             'nonce' => $ctx['nonce'],

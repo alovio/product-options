@@ -21,16 +21,19 @@ final class Products
      * @param list<string>               $platforms  e.g. ['booknetic'] or ['woocommerce', 'wordpress']
      * @param array<string, bool>        $installed  plugin folder => is it active
      * @param string                     $source     the host plugin's folder, for utm_source
+     * @param array<string, bool>        $themes     theme folder => is it the active theme (or its parent)
      * @return list<array<string, mixed>>
      */
-    public static function view(array $catalog, array $platforms, array $installed, string $source): array
+    public static function view(array $catalog, array $platforms, array $installed, string $source, array $themes = []): array
     {
         $out = [];
         foreach ($catalog as $p) {
             if (!in_array($p['platform'], $platforms, true)) {
                 continue;
             }
-            $p['state'] = self::state((string) $p['plugin'], $installed);
+            $p['state'] = ($p['platform'] === 'themes' && !empty($p['theme']))
+                ? self::state((string) $p['theme'], $themes)
+                : self::state((string) $p['plugin'], $installed);
             foreach (['url', 'demo', 'docs'] as $k) {
                 if (!empty($p[$k])) {
                     $p[$k] = self::withUtm((string) $p[$k], $source);
@@ -63,6 +66,21 @@ final class Products
         foreach (array_keys($plugins) as $file) {
             $folder = strpos($file, '/') !== false ? substr($file, 0, (int) strpos($file, '/')) : basename($file, '.php');
             $map[$folder] = ($map[$folder] ?? false) || (bool) $isActive($file);
+        }
+        return $map;
+    }
+
+    /**
+     * Theme folder => is it in use: the active theme, or the parent of an active child theme.
+     *
+     * @param list<string> $folders  array_keys(wp_get_themes())
+     * @return array<string, bool>
+     */
+    public static function themes(array $folders, string $stylesheet, string $template): array
+    {
+        $map = [];
+        foreach ($folders as $folder) {
+            $map[(string) $folder] = $folder === $stylesheet || $folder === $template;
         }
         return $map;
     }

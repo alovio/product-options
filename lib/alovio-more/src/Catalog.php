@@ -17,7 +17,7 @@ final class Catalog
 {
     public const URL = 'https://alovio.org/catalog.json';
     public const VERSION = 1;
-    public const PLATFORMS = ['booknetic', 'woocommerce', 'wordpress'];
+    public const PLATFORMS = ['booknetic', 'woocommerce', 'wordpress', 'themes'];
     private const LINK_HOSTS = ['alovio.org', 'demo.alovio.org'];
     private const IMAGE_HOSTS = ['alovio.org'];
     private const BUY_HOSTS = ['code-heaven.com'];
@@ -153,6 +153,8 @@ final class Catalog
             'docs' => $optional($p['docs'] ?? null, self::LINK_HOSTS),
             'cover' => $optional($p['cover'] ?? null, self::IMAGE_HOSTS),
             'plugin' => $p['plugin'],
+            // a theme's folder under wp-content/themes: that, not a plugin, says whether the site has it
+            'theme' => isset($p['theme']) && is_string($p['theme']) && preg_match('/^[a-z0-9._-]+$/', $p['theme']) ? $p['theme'] : null,
             'buy' => $optional($p['buy'] ?? null, self::BUY_HOSTS),
             'needs' => isset($p['needs']) && is_string($p['needs']) && preg_match('/^[a-z0-9-]+$/', $p['needs']) ? $p['needs'] : null,
             'admin' => isset($p['admin']) && is_string($p['admin']) && preg_match(self::ADMIN, $p['admin']) ? $p['admin'] : null,

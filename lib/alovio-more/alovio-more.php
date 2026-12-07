@@ -19,7 +19,7 @@
 defined('ABSPATH') || exit;
 
 // This copy offers itself; the loader below picks the newest copy on the site.
-$GLOBALS['alovio_more']['copies'][__DIR__] = '1.0.3';
+$GLOBALS['alovio_more']['copies'][__DIR__] = '1.0.4';
 
 if (!function_exists('alovio_more_host')) {
     /**

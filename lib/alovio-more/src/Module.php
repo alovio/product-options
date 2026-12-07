@@ -95,7 +95,9 @@ final class Module
             return [];
         }
         $platforms = array_values(array_intersect((array) ($hosts[$host]['platforms'] ?? []), Catalog::PLATFORMS));
-        return Products::view(self::catalog()->products(), $platforms, self::installed(), $host);
+        // Themes show on every site, whatever the host plugin is for.
+        $platforms = array_values(array_unique(array_merge($platforms, ['themes'])));
+        return Products::view(self::catalog()->products(), $platforms, self::installed(), $host, self::themes());
     }
 
     /**
@@ -127,6 +129,7 @@ final class Module
             'offline' => self::offline(),
             'now' => time(),
             'canActivate' => current_user_can('activate_plugins'),
+            'canSwitchThemes' => current_user_can('switch_themes'),
             'justOn' => isset($query['amo_on']) ? sanitize_key(wp_unslash((string) $query['amo_on'])) : '',
             'error' => isset($query['amo_err']) ? sanitize_key(wp_unslash((string) $query['amo_err'])) : '',
             'adminUrl' => static function (string $path): string {
@@ -161,7 +164,8 @@ final class Module
         $slug = sanitize_key(wp_unslash((string) ($_POST['product'] ?? '')));
         $folder = null;
         foreach (self::catalog()->products() as $p) {
-            if ($p['slug'] === $slug) {
+            // themes are switched under Appearance, never from here
+            if ($p['slug'] === $slug && $p['platform'] !== 'themes') {
                 $folder = (string) $p['plugin'];
             }
         }
@@ -220,6 +224,12 @@ final class Module
     }
 
     /** @return array<string, bool> */
+    /** @return array<string, bool> theme folder => in use */
+    private static function themes(): array
+    {
+        return Products::themes(array_map('strval', array_keys(wp_get_themes())), (string) get_stylesheet(), (string) get_template());
+    }
+
     private static function installed(): array
     {
         if (!function_exists('get_plugins')) {

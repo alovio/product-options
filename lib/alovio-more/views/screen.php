@@ -78,7 +78,13 @@ $c = $m['counts'];
         <p class="amo-r-line"><?php echo $esc($it['line']); ?></p>
       </div>
       <div class="amo-r-act">
-        <?php if ($m['canActivate']) : ?>
+        <?php if (!empty($it['isTheme'])) : ?>
+        <?php if ($m['canSwitchThemes'] && !empty($it['themeUrl'])) : ?>
+        <a class="amo-btn amo-btn-coal" href="<?php echo $esc($it['themeUrl']); ?>">Preview <?php echo $esc($it['name']); ?> in Themes</a>
+        <?php else : ?>
+        <span class="amo-mm">An administrator can switch to it under Appearance › Themes</span>
+        <?php endif; ?>
+        <?php elseif ($m['canActivate']) : ?>
         <form method="post" action="<?php echo $esc($m['activateUrl']); ?>">
           <input type="hidden" name="action" value="alovio_more_activate">
           <input type="hidden" name="product" value="<?php echo $esc($it['slug']); ?>">
